@@ -34,6 +34,13 @@ The project aims to reduce manual reporting tasks, improve productivity, and del
 - Email integration
 - Task scheduling
 
+## Required packages
+
+- google-api-python-client
+- langchain
+- python-dotenv
+- langchain-google-genai
+
 ## Project Objectives
 
 - Explore practical AI automation workflows.
