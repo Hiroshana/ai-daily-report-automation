@@ -12,9 +12,13 @@ A Python-based AI automation project that retrieves new Google Sheets records, g
 
 Execution is currently manual. Google Sheets write-back, scheduling and robust failure handling are planned, not implemented.
 
+## Configuration module (Lesson 02, Step 03)
+
+A standalone Pydantic Settings module now loads configuration from the project-root `.env`, validates SMTP port values and masks API keys and passwords using `SecretStr`. Run `uv run python -m scripts.check_config` to verify configuration without external API calls. The original reporting script has not yet been migrated to this module.
+
 ## Technology stack
 
-Python 3.14, uv, Google Sheets API, LangChain, Gemini, python-dotenv and SMTP.
+Python 3.14, uv, Google Sheets API, LangChain, Gemini, python-dotenv, Pydantic Settings and SMTP.
 
 ## Getting started
 

@@ -9,5 +9,6 @@ dependencies = [
     "google-api-python-client>=2.204.1",
     "langchain>=1.7.0",
     "langchain-google-genai>=4.6.0",
+    "pydantic-settings>=2.16.4",
     "python-dotenv>=1.2.4",
 ]

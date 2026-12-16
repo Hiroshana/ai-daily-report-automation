@@ -3,7 +3,7 @@
 | Phase | Scope | Status |
 |---|---|---|
 | 01 | Basic Google Sheets, Gemini and email integration | Implemented baseline |
-| 02 | Refactoring, configuration, checkpoints, logging and tests | In progress |
+| 02 | Refactoring, configuration, checkpoints, logging and tests | In progress — configuration module tested |
 | 03 | APScheduler, timezone and overlap prevention | Planned |
 | 04 | Business KPIs, structured AI summaries and HTML reports | Planned |
 | 05 | PostgreSQL, SQLAlchemy, Alembic and execution history | Planned |

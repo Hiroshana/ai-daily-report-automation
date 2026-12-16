@@ -4,6 +4,10 @@
 
 A single Python script loads environment variables, reads Google Sheets, selects new rows using `last_row.txt`, advances the checkpoint, invokes Gemini through LangChain and sends an SMTP email.
 
+## Implemented configuration module — Lesson 02
+
+`app/core/config.py` defines `Settings` and creates a validated instance at import time. It resolves the project root using `pathlib`, loads `.env`, allows environment overrides, masks secrets and validates the SMTP port range (1–65535). `scripts/check_config.py` provides an independent diagnostic. The legacy `main.py` still uses its original configuration; integration is pending.
+
 ## Proposed Lesson 02 architecture
 
 ```text

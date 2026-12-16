@@ -3,7 +3,10 @@
 ## Unreleased — Lesson 02
 
 - Documentation and project metadata preparation.
-- Planned: modular services, validated configuration, logging, safer checkpoints and automated tests.
+- Added centralised configuration with Pydantic Settings (`pydantic-settings>=2.16.4`).
+- Added standalone configuration diagnostic, masked credentials and SMTP port validation.
+- Local manual tests confirmed successful loading and rejection of an invalid SMTP port.
+- Planned: integrate configuration into the reporting workflow, modular services, logging, safer checkpoints and automated tests.
 
 ## 0.1.0 — Lesson 01
 
