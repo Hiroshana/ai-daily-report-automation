@@ -16,9 +16,13 @@ Execution is currently manual. Google Sheets write-back, scheduling and robust f
 
 A standalone Pydantic Settings module now loads configuration from the project-root `.env`, validates SMTP port values and masks API keys and passwords using `SecretStr`. Run `uv run python -m scripts.check_config` to verify configuration without external API calls. The original reporting script has not yet been migrated to this module.
 
+## Logging module (Lesson 02, Step 04)
+
+Centralised console and rotating file logging is implemented and independently tested. Set `LOG_LEVEL=INFO` in `.env` and run `uv run python -m scripts.check_logging`. This diagnostic intentionally logs a division-by-zero exception. Logs are written to `logs/app.log`, with a 5 MiB rotation threshold and five backups. Keep runtime logs out of Git and shared folders. Integration into `main.py` is pending.
+
 ## Technology stack
 
-Python 3.14, uv, Google Sheets API, LangChain, Gemini, python-dotenv, Pydantic Settings and SMTP.
+Python 3.14, uv, Google Sheets API, LangChain, Gemini, python-dotenv, Pydantic Settings, Python logging and SMTP.
 
 ## Getting started
 

@@ -8,6 +8,10 @@ A single Python script loads environment variables, reads Google Sheets, selects
 
 `app/core/config.py` defines `Settings` and creates a validated instance at import time. It resolves the project root using `pathlib`, loads `.env`, allows environment overrides, masks secrets and validates the SMTP port range (1–65535). `scripts/check_config.py` provides an independent diagnostic. The legacy `main.py` still uses its original configuration; integration is pending.
 
+## Implemented logging module — Lesson 02
+
+`app/core/logging_config.py` configures the root logger using `settings.LOG_LEVEL`, a console handler and a UTF-8 rotating file handler. Logs are stored under the project-root `logs/` directory, with a 5 MiB threshold and five backups (approximately 30 MiB total). The formatter includes local system time, severity, logger name and message. HTTPX, HTTPCore and Google API Client loggers are restricted to WARNING and above. `scripts/check_logging.py` independently exercises logging and exception handling. The original reporting entry point has not yet adopted this module. Avoid logging secrets or private records; third-party filtering is not redaction. Single-process logging is the current design.
+
 ## Proposed Lesson 02 architecture
 
 ```text
