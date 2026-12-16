@@ -1,53 +1,45 @@
 # AI-Powered Daily Spreadsheet Reporting Automation
 
-## Overview
+A Python-based AI automation project that retrieves new Google Sheets records, generates summaries using Gemini and LangChain, and delivers reports via SMTP email. The long-term goal is a configurable business reporting platform.
 
-An AI-powered reporting automation project built with Python to streamline daily reporting workflows by integrating Google Sheets, artificial intelligence, and automated email delivery.
+## Current functionality (v0.1.0)
 
-The project aims to reduce manual reporting tasks, improve productivity, and deliver timely, AI-generated insights.
+- Retrieve spreadsheet data using the Google Sheets API.
+- Identify new rows using a local row-count checkpoint.
+- Generate AI summaries using Gemini and LangChain.
+- Send plain-text email reports via SMTP.
+- Load credentials from environment variables.
 
-## Key Features
+Execution is currently manual. Google Sheets write-back, scheduling and robust failure handling are planned, not implemented.
 
-- Google Sheets integration
-- Automated spreadsheet data retrieval and updates
-- AI-powered data analysis and summarisation
-- Automated daily report generation
-- Email report delivery
-- Scheduled workflow execution
-- Error handling and logging
+## Technology stack
 
-## Workflow
+Python 3.14, uv, Google Sheets API, LangChain, Gemini, python-dotenv and SMTP.
 
-1. Retrieve data from Google Sheets.
-2. Process and analyse the data using AI.
-3. Generate a daily report and summary.
-4. Update Google Sheets with processed results.
-5. Send the daily report via email.
-6. Repeat automatically based on a daily schedule.
+## Getting started
 
-## Technology Stack
+1. Clone the repository and open its root directory.
+2. Install uv and run `uv sync`.
+3. Copy `.env.example` to `.env` and configure Google Sheets, Gemini and SMTP credentials. Never commit credentials.
+4. Use a dedicated, non-sensitive test spreadsheet accessible to the configured API key. The current API-key implementation does not authenticate access to private sheets.
+5. Create `last_row.txt` in the project root with `1` if the first row is a header and all existing data rows should be processed. Otherwise enter the verified number of rows already processed.
+6. Run `uv run main.py`.
 
-- Python
-- uv – Python package and environment management
-- Google Sheets API
-- AI / Large Language Models (LLMs)
-- Email integration
-- Task scheduling
+## Current workflow
 
-## Required packages
+Google Sheets → new-row selection → AI summary → email delivery.
 
-- google-api-python-client
-- langchain
-- python-dotenv
-- langchain-google-genai
+The original implementation advances its checkpoint before AI and email processing. A failed execution can therefore skip records. Use test data only until Lesson 02 fixes this issue. Row-count tracking also assumes an append-only sheet.
 
-## Project Objectives
+## Development roadmap
 
-- Explore practical AI automation workflows.
-- Integrate AI models with external services.
-- Automate repetitive business reporting tasks.
-- Develop reusable and maintainable Python automation solutions.
+See [ROADMAP](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md) and [changelog](CHANGELOG.md).
 
-## Project Status
+## Learning documentation
 
-Under Development — AI Learning and Practical Automation Project.
+- [Lesson 01 — Basic AI reporting](docs/01-basic-ai-reporting.md)
+- [Lesson 02 — Refactoring and reliability](docs/02-refactoring-and-reliability.md)
+
+## Project status
+
+Under development. Lesson 01 baseline implemented; Lesson 02 in progress. Intended as a practical learning and portfolio project, not yet production-ready.

@@ -1,0 +1,24 @@
+# Application Architecture
+
+## Current architecture — v0.1.0
+
+A single Python script loads environment variables, reads Google Sheets, selects new rows using `last_row.txt`, advances the checkpoint, invokes Gemini through LangChain and sends an SMTP email.
+
+## Proposed Lesson 02 architecture
+
+```text
+main.py
+  app/core/config.py
+  app/core/logging_config.py
+  app/workflows/daily_report.py
+  app/services/google_sheets.py
+  app/services/ai_service.py
+  app/services/email_service.py
+  app/services/checkpoint_service.py
+```
+
+The entry point calls a reusable reporting workflow. The workflow validates configuration, retrieves data, skips empty batches, generates a summary with headers, sends email and advances the checkpoint only after SMTP accepts the message. Failures are logged and retain the previous checkpoint. A crash after SMTP acceptance but before checkpoint persistence can still cause duplicate reports; exactly-once delivery is not guaranteed.
+
+## Future architecture
+
+A separate scheduler, PostgreSQL persistence, FastAPI backend and React dashboard are planned. Keep the core reporting engine independent of the web interface. Use authenticated Google Sheets access for private data and write-back. Do not expose credentials or real business records in logs or portfolio samples.
