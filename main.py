@@ -1,4 +1,7 @@
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 import os
+import smtplib
 from googleapiclient.discovery import build
 from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
@@ -9,6 +12,12 @@ GOOGLE_SPREADSHEET_API_KEY = os.getenv("GOOGLE_SPREADSHEET_API_KEY")
 GOOGLE_SPREADSHEET_ID = os.getenv("GOOGLE_SPREADSHEET_ID")
 GOOGLE_SHEET_NAME = os.getenv("GOOGLE_SHEET_NAME")
 GOOGLE_GEMINI_API_KEY = os.getenv("GOOGLE_GEMINI_API_KEY")
+SENDER_EMAIL = os.getenv("SENDER_EMAIL")
+SENDER_PASSWORD = os.getenv("SENDER_PASSWORD")
+RECIPIENT_EMAIL = os.getenv("RECIPIENT_EMAIL")
+
+SMTP_SERVER = os.getenv("SMTP_SERVER")
+SMTP_PORT = os.getenv("SMTP_PORT")
 
 
 def get_spreadsheet_data():
@@ -50,6 +59,23 @@ def summarize_with_ai(text):
     return response
 
 
+def send_email(subject, body):
+    """Send email with the summary."""
+
+    msg = MIMEMultipart()
+    msg["From"] = SENDER_EMAIL
+    msg["To"] = RECIPIENT_EMAIL
+    msg["Subject"] = subject
+    msg.attach(MIMEText(body, "plain"))
+
+    server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
+    server.starttls()
+    server.login(SENDER_EMAIL, SENDER_PASSWORD)
+    server.send_message(msg)
+    server.quit()
+    print(f"Email sent successfully to {RECIPIENT_EMAIL}")
+
+
 all_rows, new_rows, headers = get_spreadsheet_data()
 total_rows = len(all_rows)
 with open("last_row.txt", "w") as file:
@@ -59,6 +85,9 @@ message = f"Headers:{headers} \nNew rows: {new_rows}"
 print(message)
 
 summary = summarize_with_ai(new_rows)
+
+body = f"Here is today's summary \n\n{summary[0]['text']}\n\n Thanks!"
+send_email("Daily Spreadsheet Summary", body)
 
 
 print("ALL ROWS", all_rows)
