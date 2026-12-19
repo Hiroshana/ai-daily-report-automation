@@ -15,7 +15,10 @@ Development branch: `feature/lesson-02-refactoring`. The initial Git status show
 - [x] Verify sensitive files are not tracked.
 - [x] Update project metadata and documentation in repository.
 - [x] Implement centralised configuration with pydantic-settings.
-- [ ] Create modular Google Sheets, AI, email and checkpoint services.
+- [x] Implement and test the Google Sheets service.
+- [ ] Implement and test the AI summarisation service.
+- [ ] Implement and test the email service.
+- [ ] Implement and test the checkpoint service.
 - [ ] Implement reusable `run_report()` workflow.
 - [x] Implement and independently test centralised logging.
 - [ ] Integrate logging and failure handling into the workflow.
@@ -63,12 +66,42 @@ Implemented `app/core/logging_config.py` and `scripts/check_logging.py` using th
 | Logs and caches excluded from Git | Passed | Git status and developer checklist |
 | Original main.py unchanged | Passed | Git status and developer checklist |
 
-All 13 acceptance criteria were confirmed by the developer. Source reviewed from Google Drive; tests were not independently rerun. Git status showed only the two new Python files as untracked on the synchronised feature branch. Documentation and Step 04 commit remain pending.
+All 13 acceptance criteria were confirmed by the developer. Source reviewed from Google Drive; tests were not independently rerun. Git status showed only the two new Python files as untracked on the synchronised feature branch. Step 04 documentation and repository finalisation were subsequently confirmed by the developer.
 
 ### Limitations and follow-up
 
 The logging module is not yet integrated into the reporting workflow. The current getattr-based level validation can accept unrelated integer constants; restrict supported levels during the reliability review. Third-party filtering does not guarantee secret redaction. Multi-process logging and cloud monitoring are deferred. Exclude logs and cache directories from Drive synchronisation; they were still present in the shared copy.
 
+## Step 05 — Google Sheets service (19 December 2026)
+
+Implemented and independently tested `app/services/__init__.py`, `app/services/google_sheets.py` and `scripts/check_google_sheets.py`. No additional dependencies were required. The service separates API access from business logic, reuses settings and logging, returns a dataclass and translates API failures into `GoogleSheetsError`.
+
+### Python concepts introduced
+
+Dataclasses, computed properties (`@property`), nested type hints, constructors, custom exceptions, exception chaining suppression, parameterised logging, `enumerate()` and operating system exit codes.
+
+### Manual acceptance tests
+
+| Test | Actual result | Status |
+|---|---|---|
+| Normal worksheet | 3 columns, 6 data rows, exit 0 | Passed |
+| Invalid worksheet name | HTTP 400, exit 1 | Passed |
+| Invalid API key | HTTP 400, exit 1 | Passed |
+| Empty worksheet | 0 columns, 0 rows, exit 0 | Passed |
+| Headers-only worksheet | 3 columns, 0 rows, exit 0 | Passed |
+| Centralised logging | Successful and failed operations recorded | Passed |
+| Credential protection | No credentials in displayed output | Passed |
+| Configuration restoration | Confirmed by developer | Passed |
+| Original entry point and checkpoint unchanged | Confirmed by developer | Passed |
+| Git status | Confirmed by developer | Passed |
+
+All 18 acceptance criteria were confirmed by the developer. The initial empty and headers-only tests returned HTTP 400 because the worksheet tabs were missing. After creating `test_empty` and `test_headers_only`, both passed without Python changes. The source and diagnostic were reviewed from the synchronised project copy; live tests were performed locally by the developer, not independently rerun.
+
+### Checkpoint compatibility and limitations
+
+The legacy checkpoint includes the header row; `SpreadsheetData.total_rows` excludes it. Step 08 must explicitly migrate this convention to avoid skipping or duplicating records. The service is read-only and not yet integrated into `main.py`. Private authentication, explicit network timeouts, retries, numeric normalisation and automated tests are deferred. Keep logs and caches out of shared folders and Git.
+
 ## Next step
 
-Step 05 — Google Sheets service: separate API access from business logic, reuse settings and logging, handle headers and rows, and independently test retrieval.
+Step 06 — AI summarisation service: refactor Gemini and LangChain integration into a reusable service with centralised configuration, prompts, response normalisation, controlled exceptions, logging and independent diagnostic testing.
+

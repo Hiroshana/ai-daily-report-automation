@@ -9,7 +9,12 @@
 - Added centralised console and rotating file logging with configurable severity, timestamps and module names.
 - Added standalone logging diagnostic and manual tests for severity filtering, exception tracebacks and rotation.
 - Restored normal rotation settings: 5 MiB per file and five backups.
-- Planned: integrate configuration and logging into the reporting workflow, modular services, safer checkpoints and automated tests.
+- Added reusable Google Sheets service with centralised settings and logging.
+- Added `SpreadsheetData` dataclass, computed data row count and empty worksheet handling.
+- Added `GoogleSheetsError` and controlled API error reporting without raw request URLs.
+- Added independent Google Sheets diagnostic with exit codes 0 and 1.
+- Completed five manual functional scenarios; all 18 acceptance criteria confirmed by the developer.
+- Planned: AI and email services, safer checkpoints, workflow integration and automated tests.
 
 ## 0.1.0 — Lesson 01
 

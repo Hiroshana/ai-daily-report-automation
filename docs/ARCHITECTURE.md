@@ -12,6 +12,22 @@ A single Python script loads environment variables, reads Google Sheets, selects
 
 `app/core/logging_config.py` configures the root logger using `settings.LOG_LEVEL`, a console handler and a UTF-8 rotating file handler. Logs are stored under the project-root `logs/` directory, with a 5 MiB threshold and five backups (approximately 30 MiB total). The formatter includes local system time, severity, logger name and message. HTTPX, HTTPCore and Google API Client loggers are restricted to WARNING and above. `scripts/check_logging.py` independently exercises logging and exception handling. The original reporting entry point has not yet adopted this module. Avoid logging secrets or private records; third-party filtering is not redaction. Single-process logging is the current design.
 
+## Implemented Google Sheets service — Lesson 02
+
+`app/services/google_sheets.py` defines `GoogleSheetsService`, `SpreadsheetData` and `GoogleSheetsError`. The constructor loads spreadsheet ID, worksheet name and API key from centralised settings and builds a reusable Google Sheets API client. Retrieval quotes the worksheet name for A1 notation and uses read-only values.get operations.
+
+| Attribute | Type | Purpose |
+|---|---|---|
+| headers | `list[str]` | Column headers |
+| rows | `list[list[Any]]` | Data records |
+| total_rows | `int` | Computed count excluding the header |
+
+Missing values produce an empty response; a header-only worksheet returns headers and zero records. API errors are translated into a custom exception; HTTP status codes are logged instead of raw exception messages to reduce credential exposure. This is not a guarantee of complete redaction.
+
+`scripts/check_google_sheets.py` initialises logging and exercises the service independently, displaying headers and counts and returning exit code 0 or 1. It does not update checkpoints, send email or call AI.
+
+The legacy entry point is unchanged. API-key access is limited to accessible test sheets; private authentication, write-back, explicit timeouts, retries and numeric normalisation remain deferred. Checkpoint migration must account for the header row because the legacy count includes it.
+
 ## Proposed Lesson 02 architecture
 
 ```text

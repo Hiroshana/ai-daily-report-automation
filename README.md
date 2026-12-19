@@ -20,6 +20,18 @@ A standalone Pydantic Settings module now loads configuration from the project-r
 
 Centralised console and rotating file logging is implemented and independently tested. Set `LOG_LEVEL=INFO` in `.env` and run `uv run python -m scripts.check_logging`. This diagnostic intentionally logs a division-by-zero exception. Logs are written to `logs/app.log`, with a 5 MiB rotation threshold and five backups. Keep runtime logs out of Git and shared folders. Integration into `main.py` is pending.
 
+## Google Sheets service (Lesson 02, Step 05)
+
+`app/services/google_sheets.py` provides reusable read-only spreadsheet retrieval using centralised settings and logging. `SpreadsheetData` is a dataclass containing headers, data rows and a computed `total_rows` property. Empty and headers-only worksheets are valid results. API failures are translated into `GoogleSheetsError`.
+
+Run the independent diagnostic:
+
+```bash
+uv run python -m scripts.check_google_sheets
+```
+
+The diagnostic displays headers and row counts, not business records. Exit code 0 indicates successful retrieval (including empty sheets); exit code 1 indicates a handled service failure. Normal retrieval, invalid sheet names, invalid API keys, empty sheets and headers-only sheets passed manual testing. Integration into `main.py` is pending.
+
 ## Technology stack
 
 Python 3.14, uv, Google Sheets API, LangChain, Gemini, python-dotenv, Pydantic Settings, Python logging and SMTP.
