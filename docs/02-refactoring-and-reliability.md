@@ -16,7 +16,7 @@ Development branch: `feature/lesson-02-refactoring`. The initial Git status show
 - [x] Update project metadata and documentation in repository.
 - [x] Implement centralised configuration with pydantic-settings.
 - [x] Implement and test the Google Sheets service.
-- [ ] Implement and test the AI summarisation service.
+- [x] Implement and test the AI summarisation service.
 - [ ] Implement and test the email service.
 - [ ] Implement and test the checkpoint service.
 - [ ] Implement reusable `run_report()` workflow.
@@ -101,7 +101,47 @@ All 18 acceptance criteria were confirmed by the developer. The initial empty an
 
 The legacy checkpoint includes the header row; `SpreadsheetData.total_rows` excludes it. Step 08 must explicitly migrate this convention to avoid skipping or duplicating records. The service is read-only and not yet integrated into `main.py`. Private authentication, explicit network timeouts, retries, numeric normalisation and automated tests are deferred. Keep logs and caches out of shared folders and Git.
 
+## Step 06 — AI summarisation service (19 December 2026)
+
+Implemented `app/services/ai_service.py` and `scripts/check_ai_service.py` using existing LangChain and Gemini dependencies. Step 05 documentation, Git push and Drive synchronisation were confirmed by the developer before this step.
+
+### Python concepts introduced
+
+Dataclasses, nullable type hints, static methods, JSON serialisation, system and human messages, response normalisation, custom exceptions, optional metadata, elapsed-time measurement and diagnostic exit codes.
+
+### Manual acceptance tests
+
+| Test | Observed result |
+|---|---|
+| Valid Gemini request | HTTP 200, exit 0 |
+| Invalid API key | HTTP 400, GoogleInvalidRequestError, exit 1 |
+| Invalid model | HTTP 404, GoogleModelNotFoundError, exit 1 |
+| Unsupported provider | Controlled exception, exit 1 |
+| Restored configuration | HTTP 200, successful diagnostic log |
+| String, single and multiple text blocks | Correct normalised text |
+| Empty response list | Empty string |
+| Empty rows and empty headers | Expected validation errors |
+| Logging and token metadata | Recorded successfully |
+| Credential exposure | No credentials visible in supplied output |
+| Final improved prompt | Correct product data, no assumed currency or email subject, exit 0 |
+| Git status | Only two new Python files untracked in supplied status |
+
+All 25 original acceptance criteria were confirmed by the developer. The final prompt adds rules against assumed currencies, units and quantities, identifies unavailable information and excludes an email subject line. The final sample output followed these rules.
+
+### Observed performance
+
+| Run | Duration (seconds) | Total tokens |
+|---|---:|---:|
+| Initial | 1.56 | 310 |
+| Restored configuration | 0.89 | 300 |
+| Improved prompt | 0.99 | 335 |
+
+Final run: 194 input tokens and 141 output tokens. Three-run mean duration approximately 1.15 seconds and mean usage 315 tokens. These are small-sample observations, not benchmarks.
+
+### Source review and limitations
+
+Both synchronised Python files were inspected and parsed for syntax. Live tests were performed locally by the developer, not independently rerun. The service supports Gemini only; Ollama and other providers remain planned. Explicit timeouts, retries, input limits, automated tests and further third-party logging controls are deferred. Prompt compliance and factual accuracy are not guaranteed; use deterministic code for authoritative calculations. No workflow integration or checkpoint changes were made in this step. Keep logs and caches out of shared folders.
+
 ## Next step
 
-Step 06 — AI summarisation service: refactor Gemini and LangChain integration into a reusable service with centralised configuration, prompts, response normalisation, controlled exceptions, logging and independent diagnostic testing.
-
+Step 07 — Email service: refactor SMTP delivery into an independent service with centralised settings, TLS, connection timeout, controlled exceptions, logging and diagnostic testing.

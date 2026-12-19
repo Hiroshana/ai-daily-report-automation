@@ -32,6 +32,18 @@ uv run python -m scripts.check_google_sheets
 
 The diagnostic displays headers and row counts, not business records. Exit code 0 indicates successful retrieval (including empty sheets); exit code 1 indicates a handled service failure. Normal retrieval, invalid sheet names, invalid API keys, empty sheets and headers-only sheets passed manual testing. Integration into `main.py` is pending.
 
+## AI summarisation service (Lesson 02, Step 06)
+
+`app/services/ai_service.py` uses the configured Gemini model through LangChain, serialises headers and rows as JSON, separates system instructions from data, and normalises text and text-block responses. `AIResult` includes the summary, model, provider, elapsed time and optional token counts. Empty inputs and unusable responses are rejected; provider failures are translated into `AIServiceError`.
+
+Run the independent diagnostic with synthetic data:
+
+```bash
+uv run python -m scripts.check_ai_service
+```
+
+This makes a real Gemini request (quota or charges may apply), but does not access Google Sheets, send email or change checkpoints. Exit codes: 0 success, 1 handled service failure. Only `google_genai` is currently supported. The improved prompt avoids assumed currencies and email subject lines in the observed test. AI output still requires validation. Integration into `main.py` is pending.
+
 ## Technology stack
 
 Python 3.14, uv, Google Sheets API, LangChain, Gemini, python-dotenv, Pydantic Settings, Python logging and SMTP.

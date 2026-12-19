@@ -28,6 +28,22 @@ Missing values produce an empty response; a header-only worksheet returns header
 
 The legacy entry point is unchanged. API-key access is limited to accessible test sheets; private authentication, write-back, explicit timeouts, retries and numeric normalisation remain deferred. Checkpoint migration must account for the header row because the legacy count includes it.
 
+## Implemented AI summarisation service — Lesson 02
+
+`app/services/ai_service.py` defines `AIService`, `AIResult` and `AIServiceError`. The constructor uses centralised model/provider settings and the Gemini secret. Only `google_genai` is supported; model construction does not establish remote credential validity.
+
+`AIService.summarize(headers, rows)` rejects empty headers or rows before invocation, serialises the input as JSON, and sends separate system and human messages through LangChain. `_normalise_response()` accepts strings and lists containing strings or text blocks. Empty normalised output raises a controlled exception. Provider errors are logged by exception type rather than raw exception text.
+
+| AIResult field | Type |
+|---|---|
+| summary, model, provider | str |
+| duration_seconds | float |
+| input_tokens, output_tokens, total_tokens | int or None |
+
+Elapsed time is measured with `perf_counter()` around summarisation, excluding model construction. Token metadata is optional. The diagnostic uses synthetic records, reports metrics and returns 0 or 1 for success or handled failure. It does not call other services.
+
+The prompt treats spreadsheet content as data, discourages invented facts and assumed units, and excludes email subject lines. Prompt instructions are not a security boundary or a guarantee of accuracy. Explicit timeouts, retry policies, input limits, provider expansion, third-party log filtering and automated tests remain deferred. Use non-sensitive data for cloud AI calls. The legacy workflow is unchanged.
+
 ## Proposed Lesson 02 architecture
 
 ```text

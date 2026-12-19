@@ -14,7 +14,13 @@
 - Added `GoogleSheetsError` and controlled API error reporting without raw request URLs.
 - Added independent Google Sheets diagnostic with exit codes 0 and 1.
 - Completed five manual functional scenarios; all 18 acceptance criteria confirmed by the developer.
-- Planned: AI and email services, safer checkpoints, workflow integration and automated tests.
+- Added reusable Gemini/LangChain AI summarisation service and `AIResult` dataclass.
+- Added structured JSON input, system and human messages, response normalisation and input validation.
+- Added controlled `AIServiceError` handling, elapsed time and optional token usage monitoring.
+- Added independent AI diagnostic using synthetic product data and exit codes 0 and 1.
+- Refined the prompt to avoid assumed currencies, units, quantities and email subject lines.
+- All 25 original acceptance criteria confirmed by the developer; final prompt test passed.
+- Planned: email service, safer checkpoints, workflow integration and automated tests.
 
 ## 0.1.0 — Lesson 01
 

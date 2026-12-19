@@ -3,7 +3,7 @@
 | Phase | Scope | Status |
 |---|---|---|
 | 01 | Basic Google Sheets, Gemini and email integration | Implemented baseline |
-| 02 | Refactoring, configuration, checkpoints, logging and tests | In progress — configuration, logging and Google Sheets service tested (5 of 10 steps) |
+| 02 | Refactoring, configuration, checkpoints, logging and tests | In progress — configuration, logging, Google Sheets and AI services tested (6 of 10 steps) |
 | 03 | APScheduler, timezone and overlap prevention | Planned |
 | 04 | Business KPIs, structured AI summaries and HTML reports | Planned |
 | 05 | PostgreSQL, SQLAlchemy, Alembic and execution history | Planned |
@@ -24,10 +24,10 @@ Initial demonstration: sales and business performance reporting using synthetic 
 | 03 | Centralised configuration | Completed |
 | 04 | Centralised logging | Completed |
 | 05 | Google Sheets service | Implemented and tested |
-| 06 | AI summarisation service | Next |
-| 07 | Email service | Planned |
+| 06 | AI summarisation service | Implemented and tested |
+| 07 | Email service | Next |
 | 08 | Checkpoint service | Planned |
 | 09 | Reporting workflow | Planned |
 | 10 | Automated testing and final documentation | Planned |
 
-Implementation progress: 50%. Step 05 documentation and repository finalisation accompany this milestone.
+Implementation progress: 60% (six stages implemented and tested). Step 05 finalisation was confirmed by the developer; Step 06 documentation and repository finalisation accompany this milestone.
