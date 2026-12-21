@@ -17,7 +17,7 @@ Development branch: `feature/lesson-02-refactoring`. The initial Git status show
 - [x] Implement centralised configuration with pydantic-settings.
 - [x] Implement and test the Google Sheets service.
 - [x] Implement and test the AI summarisation service.
-- [ ] Implement and test the email service.
+- [x] Implement and test the email service.
 - [ ] Implement and test the checkpoint service.
 - [ ] Implement reusable `run_report()` workflow.
 - [x] Implement and independently test centralised logging.
@@ -142,6 +142,89 @@ Final run: 194 input tokens and 141 output tokens. Three-run mean duration appro
 
 Both synchronised Python files were inspected and parsed for syntax. Live tests were performed locally by the developer, not independently rerun. The service supports Gemini only; Ollama and other providers remain planned. Explicit timeouts, retries, input limits, automated tests and further third-party logging controls are deferred. Prompt compliance and factual accuracy are not guaranteed; use deterministic code for authoritative calculations. No workflow integration or checkpoint changes were made in this step. Keep logs and caches out of shared folders.
 
+## Step 07 — Email Service (21 December 2026)
+
+Status: Implementation and QA complete; repository finalisation pending. Step 06 documentation, Git push and Drive synchronisation were confirmed before this milestone.
+
+### Files changed
+
+| File | Change |
+|---|---|
+| `app/services/email_service.py` | New reusable service, result dataclass and custom exception |
+| `scripts/check_email_service.py` | New independent SMTP diagnostic |
+| `app/core/config.py` | Added validated `SMTP_TIMEOUT` |
+| `.env.example` | Added `SMTP_TIMEOUT=30` |
+| `scripts/check_config.py` | Display configured SMTP timeout |
+
+No new dependencies were required. The original `main.py` and `last_row.txt` remain unchanged per developer QA.
+
+### Python concepts introduced
+
+- `smtplib.SMTP` and context managers: establish and clean up SMTP connections.
+- `ssl.create_default_context()`: certificate and hostname verification for STARTTLS.
+- `EmailMessage`, `formatdate()` and `make_msgid()`: construct message headers and plain-text content.
+- `SecretStr.get_secret_value()`: extract the password only when needed for login.
+- Dataclasses and type hints: return a structured `EmailResult` instead of an unstructured value.
+- `perf_counter()`: measure elapsed operation time using a monotonic clock.
+- Exception ordering: handle specific SMTP, TLS and timeout errors before general network errors.
+- `unittest.mock.patch()` and `side_effect`: simulate failures without contacting a real SMTP server.
+
+### Configuration and execution
+
+```python
+SMTP_TIMEOUT: int = Field(default=30, ge=1, le=300)
+```
+
+```bash
+uv run python -m scripts.check_config
+uv run python -m scripts.check_email_service
+```
+
+The second command sends a real email containing synthetic product records. It does not access Google Sheets, call Gemini or update checkpoints. Use a test mailbox. The configured timeout applies to socket operations rather than the total execution time.
+
+### Manual and mocked acceptance tests
+
+| Test | Observed result |
+|---|---|
+| Initial live SMTP submission | Success, exit 0, 5.91 seconds |
+| Invalid password scenario | SMTPServerDisconnected, controlled error, exit 1 |
+| Invalid SMTP hostname | gaierror, controlled error, exit 1 |
+| Unavailable SMTP connection | ConnectionRefusedError, controlled error, exit 1 |
+| Invalid SMTP timeout | Pydantic ValidationError, exit 1 |
+| Restored configuration | Configuration loaded successfully |
+| Recovery SMTP submission | Success, exit 0, 5.11 seconds |
+| Valid message construction | text/plain |
+| Empty subject/body and whitespace-only subject | Expected validation errors |
+| Subject header injection | Line breaks rejected |
+| Mocked timeout | Email operation timed out |
+| Mocked recipient refusal | SMTP server refused the recipient |
+| Mocked authentication failure (535) | Email authentication failed |
+| Configuration diagnostic | Timeout displayed as 30 seconds; credentials masked |
+| Final corrected diagnostic | Success, exit 0, 4.72 seconds |
+| Inbox delivery | Received diagnostic email; subject and body verified |
+| Logging and credential protection | Expected operation logs; no credentials visible in supplied output |
+| Git status and unchanged legacy workflow | Confirmed by developer |
+
+All 35 acceptance criteria were confirmed by the developer. The invalid-password live test resulted in a disconnection rather than the expected authentication exception; the specific authentication handler was subsequently verified using a mock. The cause of the live disconnection was not independently established.
+
+### Diagnostic correction
+
+Source review identified an undefined `settings` reference in `scripts/check_email_service.py` after email submission. The diagnostic was corrected to display `service.smtp_timeout`, avoiding a potential NameError after a successful send. The final execution confirmed the timeout display, successful SMTP acceptance and exit code 0. The inbox screenshot confirmed delivery and content. The email client reported removing extra line breaks; this was not an SMTP failure.
+
+### Observed performance
+
+| Run | Duration (seconds) |
+|---|---:|
+| Initial | 5.91 |
+| Recovery | 5.11 |
+| Final | 4.72 |
+
+Mean: approximately 5.25 seconds. Minimum: 4.72 seconds; maximum: 5.91 seconds. These three observations are diagnostic measurements, not a formal benchmark.
+
+### Source review and limitations
+
+The service, settings, environment template and diagnostics were reviewed from the synchronised project copy. The final correction and delivery were verified from developer screenshots and confirmation; live SMTP tests were not independently rerun. Manual mocked tests are not yet a persistent automated test suite. SMTP acceptance does not guarantee delivery, and failure after acceptance can create uncertainty about whether a retry will duplicate a message. No retry policy or exactly-once delivery guarantee is implemented. TLS failure handling exists but a dedicated TLS failure test is deferred. Stronger email-address validation, HTML reports and workflow integration remain future work. Keep credentials, runtime logs and real recipient details out of portfolio documentation.
+
 ## Next step
 
-Step 07 — Email service: refactor SMTP delivery into an independent service with centralised settings, TLS, connection timeout, controlled exceptions, logging and diagnostic testing.
+Step 08 — Checkpoint Service: isolate checkpoint persistence, validate stored values and explicitly reconcile the legacy header-inclusive count with the new data-row count. Preserve the existing checkpoint during standalone testing. In Step 09, advance the checkpoint only after successful SMTP submission; failures must retain the previous checkpoint. Atomic persistence and duplicate-report risks must be considered before scheduling.

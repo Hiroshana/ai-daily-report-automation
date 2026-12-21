@@ -20,7 +20,13 @@
 - Added independent AI diagnostic using synthetic product data and exit codes 0 and 1.
 - Refined the prompt to avoid assumed currencies, units, quantities and email subject lines.
 - All 25 original acceptance criteria confirmed by the developer; final prompt test passed.
-- Planned: email service, safer checkpoints, workflow integration and automated tests.
+- Added reusable `EmailService`, `EmailResult` dataclass and `EmailServiceError` using standard-library SMTP, SSL and email modules.
+- Added certificate-verified STARTTLS, message validation, unique Message-ID and submission duration logging.
+- Added `SMTP_TIMEOUT` (default 30 seconds, range 1–300) to settings and `.env.example`; updated configuration diagnostic.
+- Added independent email diagnostic with synthetic records and exit codes 0 and 1; corrected its timeout display to use `service.smtp_timeout`.
+- Verified live SMTP acceptance, actual inbox delivery, negative connection tests, input validation and mocked authentication, timeout and recipient refusal failures.
+- All 35 Step 07 acceptance criteria confirmed by the developer on 21 December 2026.
+- Planned: safer checkpoints, workflow integration and automated tests.
 
 ## 0.1.0 — Lesson 01
 

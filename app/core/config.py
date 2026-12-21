@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     # SMTP configuration
     SMTP_SERVER: str
     SMTP_PORT: int = Field(default=587, ge=1, le=65535)
+    SMTP_TIMEOUT: int = Field(default=30, ge=1, le=300)
 
     # Logging
     LOG_LEVEL: str = "INFO"

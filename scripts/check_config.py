@@ -26,6 +26,7 @@ def main():
     print(f"SMTP server: {settings.SMTP_SERVER}")
     print(f"SMTP port: {settings.SMTP_PORT}")
     print(f"SMTP port type: {type(settings.SMTP_PORT).__name__}")
+    print(f"SMTP timeout: {settings.SMTP_TIMEOUT} seconds")
     print(f"Password: {settings.SENDER_PASSWORD}")
 
     print("\nLogging Configuration")

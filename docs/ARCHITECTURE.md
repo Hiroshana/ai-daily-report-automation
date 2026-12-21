@@ -44,6 +44,32 @@ Elapsed time is measured with `perf_counter()` around summarisation, excluding m
 
 The prompt treats spreadsheet content as data, discourages invented facts and assumed units, and excludes email subject lines. Prompt instructions are not a security boundary or a guarantee of accuracy. Explicit timeouts, retry policies, input limits, provider expansion, third-party log filtering and automated tests remain deferred. Use non-sensitive data for cloud AI calls. The legacy workflow is unchanged.
 
+## Implemented Email Service — Lesson 02
+
+`app/services/email_service.py` defines `EmailService`, `EmailResult` and `EmailServiceError`. The constructor reads SMTP server, port, timeout and sender/recipient configuration from centralised settings. The password remains a `SecretStr` until authentication. `send(subject, body)` builds a plain-text `EmailMessage`, rejects blank inputs and subject line breaks, and adds Date and Message-ID headers.
+
+```text
+Diagnostic or future reporting workflow
+  -> EmailService.send(subject, body)
+     -> validate and build EmailMessage
+     -> SMTP connection (configured timeout)
+     -> EHLO -> STARTTLS (default SSL context) -> EHLO
+     -> authenticate -> send_message -> close connection
+     -> EmailResult or EmailServiceError
+```
+
+| EmailResult field | Type | Purpose |
+|---|---|---|
+| success | bool | Successful SMTP submission |
+| message_id | str | Generated message identifier |
+| duration_seconds | float | Elapsed SMTP operation time, rounded to two decimals |
+
+The SMTP context manager handles connection cleanup. Authentication, recipient refusal, timeout, TLS and general SMTP/network failures are translated into controlled errors. Logs record operation status, duration and exception type without intentionally logging credentials or message content. `SMTP_TIMEOUT` defaults to 30 seconds and is validated in the range 1–300; it is a socket timeout, not an overall deadline.
+
+`scripts/check_email_service.py` independently sends a synthetic report and returns exit code 0 or 1. The configuration diagnostic also displays the timeout. No additional dependencies are required. The service does not access Sheets, invoke AI or manage checkpoints. The legacy workflow remains unchanged.
+
+SMTP acceptance is not a delivery guarantee. A connection failure after acceptance or a crash before checkpoint persistence may lead to duplicate reports on retry. Retry policies, delivery tracking, HTML messages, automated test suite and stronger address validation remain future work. Message-ID is not an idempotency guarantee.
+
 ## Proposed Lesson 02 architecture
 
 ```text

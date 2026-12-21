@@ -44,6 +44,18 @@ uv run python -m scripts.check_ai_service
 
 This makes a real Gemini request (quota or charges may apply), but does not access Google Sheets, send email or change checkpoints. Exit codes: 0 success, 1 handled service failure. Only `google_genai` is currently supported. The improved prompt avoids assumed currencies and email subject lines in the observed test. AI output still requires validation. Integration into `main.py` is pending.
 
+## Email service (Lesson 02, Step 07)
+
+`app/services/email_service.py` provides reusable plain-text SMTP submission using centralised configuration and logging. It validates the subject and body, rejects subject line breaks, uses certificate-verified STARTTLS and returns an `EmailResult` containing success, Message-ID and elapsed seconds. Failures are translated into `EmailServiceError`.
+
+Configure `SMTP_SERVER`, `SMTP_PORT`, `SMTP_TIMEOUT`, `SENDER_EMAIL`, `SENDER_PASSWORD` and `RECIPIENT_EMAIL` in `.env`. The timeout defaults to 30 seconds and accepts integers from 1 to 300; it applies to socket operations, not the entire report execution. Use a dedicated test mailbox and provider-supported credentials.
+
+```bash
+uv run python -m scripts.check_email_service
+```
+
+This sends a real diagnostic email using synthetic data; it does not call Google Sheets or Gemini or modify checkpoints. Exit code 0 indicates SMTP acceptance and successful diagnostic completion; exit code 1 indicates a handled service failure. SMTP acceptance alone does not guarantee inbox delivery. Actual inbox delivery and message content were confirmed during manual QA on 21 December 2026. All 35 acceptance criteria were confirmed. Integration into `main.py` is pending.
+
 ## Technology stack
 
 Python 3.14, uv, Google Sheets API, LangChain, Gemini, python-dotenv, Pydantic Settings, Python logging and SMTP.
