@@ -1,6 +1,6 @@
 # Lesson 02 — Refactoring and Application Reliability
 
-Status: Implementation and essential QA complete (22 December 2026); repository finalisation pending.
+Status: Implementation and essential QA complete (22 December 2026); repository finalisation confirmed in conversation.
 
 ## Environment review
 
@@ -291,4 +291,4 @@ Results are from developer terminal and inbox screenshots. The current `main.py`
 
 ## Next step
 
-Complete Git commit and push, then implement simple daily scheduling with APScheduler. HTML email and portfolio documentation follow. Comprehensive automated tests and additional infrastructure are deferred until after the MVP.
+Daily scheduling with APScheduler is now implemented and tested in Lesson 03. HTML email and portfolio documentation follow. Comprehensive automated tests and additional infrastructure are deferred until after the MVP.

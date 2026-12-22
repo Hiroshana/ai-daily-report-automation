@@ -105,6 +105,10 @@ main.py
 
 The entry point calls a reusable reporting workflow. The workflow validates configuration, retrieves data, skips empty batches, generates a summary with headers, sends email and advances the checkpoint only after SMTP accepts the message. Failures are logged and retain the previous checkpoint. A crash after SMTP acceptance but before checkpoint persistence can still cause duplicate reports; exactly-once delivery is not guaranteed.
 
+## Automatic scheduling — Lesson 03
+
+`scheduler.py` uses APScheduler 3.x `BlockingScheduler` with `ZoneInfo(settings.APP_TIMEZONE)` and a daily cron trigger using `REPORT_HOUR` and `REPORT_MINUTE`. Both entry points call the same `run_report()` workflow. The in-memory scheduler uses `max_instances=1`, `coalesce=True` and `misfire_grace_time=300`. These settings do not coordinate separate processes or replay jobs missed while stopped. The workflow logs handled failures and returns 1; APScheduler itself treats a normal return as successful execution, so its success log is not proof of report delivery.
+
 ## Future architecture
 
-A simple scheduler and HTML email reports are next. PostgreSQL, FastAPI and React are deferred until after the portfolio release. Keep the core reporting engine independent of the web interface. Use authenticated Google Sheets access for private data and write-back. Do not expose credentials or real business records in logs or portfolio samples.
+HTML email reports are next. PostgreSQL, FastAPI and React are deferred until after the portfolio release. Keep the core reporting engine independent of the web interface. Use authenticated Google Sheets access for private data and write-back. Do not expose credentials or real business records in logs or portfolio samples.

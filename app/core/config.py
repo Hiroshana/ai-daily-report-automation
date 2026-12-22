@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     # Logging
     LOG_LEVEL: str = "INFO"
 
+    # Scheduling configuration
+    REPORT_HOUR: int = Field(default=9, ge=0, le=23)
+    REPORT_MINUTE: int = Field(default=0, ge=0, le=59)
+
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
         env_file_encoding="utf-8",

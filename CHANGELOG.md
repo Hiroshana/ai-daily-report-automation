@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Lesson 03
+
+- Added APScheduler 3.x and a standalone `scheduler.py` entry point.
+- Added validated `REPORT_HOUR` and `REPORT_MINUTE` settings; reused `APP_TIMEZONE`.
+- Scheduled the existing reporting workflow daily, with one concurrent scheduled instance, coalescing and a five-minute misfire grace period.
+- Verified automatic execution at 23:30 AEDT on 22 December 2026: one new record, successful AI and SMTP submission, checkpoint 8 → 9, next daily run and clean stop.
+- Default reporting time is 09:00 Melbourne time.
+
 ## Unreleased — Lesson 02
 
 - Documentation and project metadata preparation.

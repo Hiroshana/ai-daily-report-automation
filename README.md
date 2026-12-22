@@ -2,7 +2,7 @@
 
 A Python-based AI automation project that retrieves new Google Sheets records, generates summaries using Gemini and LangChain, and delivers reports via SMTP email. The long-term goal is a configurable business reporting platform.
 
-## Current functionality — Lesson 02
+## Current functionality — Lesson 03
 
 - Retrieve spreadsheet data using the Google Sheets API.
 - Identify new rows using a local row-count checkpoint.
@@ -10,7 +10,7 @@ A Python-based AI automation project that retrieves new Google Sheets records, g
 - Send plain-text email reports via SMTP.
 - Load credentials from environment variables.
 
-Execution is currently manual. The integrated workflow preserves the checkpoint on handled AI failures and skips unchanged data. Scheduling and HTML reports are next.
+Manual and automatic daily execution are supported. The integrated workflow preserves the checkpoint on handled AI failures and skips unchanged data. HTML reports are next.
 
 ## Configuration module (Lesson 02, Step 03)
 
@@ -69,7 +69,7 @@ Both diagnostics use temporary directories and do not change application checkpo
 
 ## Technology stack
 
-Python 3.14, uv, Google Sheets API, LangChain, Gemini, python-dotenv, Pydantic Settings, Python logging and SMTP.
+Python 3.14, uv, Google Sheets API, LangChain, Gemini, python-dotenv, Pydantic Settings, Python logging, SMTP and APScheduler 3.x.
 
 ## Getting started
 
@@ -79,6 +79,10 @@ Python 3.14, uv, Google Sheets API, LangChain, Gemini, python-dotenv, Pydantic S
 4. Use a dedicated, non-sensitive test spreadsheet accessible to the configured API key. The current API-key implementation does not authenticate access to private sheets.
 5. Use a worksheet with headers in the first row and append-only sample records. The first run processes all data rows and creates the JSON checkpoint after successful SMTP submission.
 6. Run `uv run main.py`.
+
+## Automatic scheduling
+
+Configure `APP_TIMEZONE=Australia/Melbourne`, `REPORT_HOUR=9` and `REPORT_MINUTE=0` in `.env`. Run `uv run scheduler.py` and keep the process running; press Ctrl+C to stop. Manual execution remains `uv run main.py`. Do not run both simultaneously. Schedules missed while stopped are not replayed.
 
 ## Current workflow
 
@@ -95,6 +99,8 @@ See [ROADMAP](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md) and [change
 - [Lesson 01 — Basic AI reporting](docs/01-basic-ai-reporting.md)
 - [Lesson 02 — Refactoring and reliability](docs/02-refactoring-and-reliability.md)
 
+- [Lesson 03 — Automatic scheduling](docs/03-automatic-scheduling.md)
+
 ## Project status
 
-Lessons 01 and 02 implemented and manually tested. Portfolio MVP in progress; scheduling and HTML reports are next. Not intended for production use.
+Lessons 01–03 implemented and manually tested. Portfolio MVP in progress; HTML reports are next. Not intended for production use.
