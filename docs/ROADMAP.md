@@ -1,33 +1,19 @@
 # Development Roadmap
 
-| Phase | Scope | Status |
-|---|---|---|
-| 01 | Basic Google Sheets, Gemini and email integration | Implemented baseline |
-| 02 | Refactoring, configuration, checkpoints, logging and tests | In progress — configuration, logging, Google Sheets, AI, Email and Checkpoint services tested (8 of 10 steps) |
-| 03 | APScheduler, timezone and overlap prevention | Planned |
-| 04 | Business KPIs, structured AI summaries and HTML reports | Planned |
-| 05 | PostgreSQL, SQLAlchemy, Alembic and execution history | Planned |
-| 06 | FastAPI report management endpoints | Planned |
-| 07 | React administration dashboard | Planned |
-| 08 | Multiple AI providers and anomaly detection | Planned |
-| 09 | Docker, GitHub Actions and AWS deployment | Planned |
-| 10 | Portfolio documentation, sample data and demonstration | Planned |
+## Portfolio MVP
 
-Initial demonstration: sales and business performance reporting using synthetic data. Future technology choices are provisional until implementation and testing.
+| Lesson | Scope | Status |
+|---|---|---|
+| 01 | Basic Google Sheets, Gemini and SMTP integration | Complete |
+| 02 | Service refactoring, configuration, logging, JSON checkpoint and essential testing | Implementation and QA complete; Git finalisation pending |
+| 03 | Simple daily scheduling with APScheduler and configurable timezone | Next |
+| 04 | Professional HTML email reports | Planned |
+| Release v1.0 | README, architecture diagram, synthetic sample data and screenshots | Planned |
 
 ## Lesson 02 — Implementation progress
 
-| Step | Component | Status |
-|---|---|---|
-| 01 | Git repository preparation | Completed |
-| 02 | Environment and documentation | Completed |
-| 03 | Centralised configuration | Completed |
-| 04 | Centralised logging | Completed |
-| 05 | Google Sheets service | Implemented and tested |
-| 06 | AI summarisation service | Implemented and tested |
-| 07 | Email service | Implemented and tested |
-| 08 | Checkpoint service | Implemented and tested |
-| 09 | Reporting workflow | Next |
-| 10 | Automated testing and final documentation | Planned |
+All ten implementation stages are complete: Git preparation, environment/documentation, configuration, logging, Google Sheets, AI, email, checkpoint, workflow and essential reliability testing. Commit, push and final synchronisation remain pending.
 
-Implementation progress: 80% (eight stages implemented and tested). Step 07 finalisation was confirmed by the developer. Step 08 QA and source review are complete; minor read-error handling correction, documentation installation, Git commit, push and final Drive synchronisation remain pending. This percentage counts stages, not estimated effort.
+## After the portfolio release
+
+Optional enhancements: comprehensive automated tests, private Google Sheets authentication, PostgreSQL/SQLAlchemy/Alembic, FastAPI, React, multiple AI providers, anomaly detection, Docker, GitHub Actions and AWS deployment. These are not MVP requirements. Use synthetic, non-sensitive data for demonstrations.

@@ -1,6 +1,6 @@
 # Lesson 02 — Refactoring and Application Reliability
 
-Status: In progress.
+Status: Implementation and essential QA complete (22 December 2026); repository finalisation pending.
 
 ## Environment review
 
@@ -19,12 +19,13 @@ Development branch: `feature/lesson-02-refactoring`. The initial Git status show
 - [x] Implement and test the AI summarisation service.
 - [x] Implement and test the email service.
 - [x] Implement and test the checkpoint service.
-- [ ] Implement reusable `run_report()` workflow.
+- [x] Implement reusable `run_report()` workflow.
 - [x] Implement and independently test centralised logging.
-- [ ] Integrate logging and failure handling into the workflow.
-- [ ] Test successful, empty and failed executions.
-- [ ] Verify checkpoint remains unchanged when AI or email fails.
-- [ ] Document test results and complete lesson.
+- [x] Integrate logging and failure handling into the workflow.
+- [x] Test successful, empty and failed executions.
+- [x] Verify checkpoint remains unchanged when AI fails. Email failure was tested at service level, not end to end.
+- [x] Document test results.
+- [ ] Commit, push and final synchronisation.
 
 ## Design decisions
 
@@ -265,6 +266,29 @@ Experimental migration utilities passed their tests but were removed because thi
 
 Append-only data and single-process execution are assumed. A missing checkpoint restarts processing. SMTP acceptance followed by a failed checkpoint write can cause duplicate reports; exactly-once delivery is not guaranteed.
 
+## Step 09 — Reporting workflow (22 December 2026)
+
+Implemented `app/workflows/daily_report.py` with reusable `run_report()` and a minimal `main.py` that configures logging and returns the workflow exit code. Removed the local legacy checkpoint. No new dependencies.
+
+The workflow retrieves data, selects new rows, skips AI and email when no rows remain, generates a Gemini summary, submits an SMTP email and saves the total data-row count only after acceptance. Controlled service errors return 1; success or no new rows returns 0.
+
+| Scenario | Observed result |
+|---|---|
+| Initial run | Six records, email received, checkpoint 6 |
+| Incremental run | One new record, SMTP accepted, checkpoint 7 |
+| Unchanged worksheet | Zero new records, no AI or SMTP, exit 0 |
+
+## Step 10 — Essential reliability testing (22 December 2026)
+
+| Scenario | Observed result |
+|---|---|
+| Invalid AI model, eight data rows | HTTP 404, controlled error, no SMTP, exit 1 |
+| Checkpoint after failure | Remained 7; timestamp unchanged |
+| Correct model restored | HTTP 200, one new row, SMTP accepted, exit 0 |
+| Checkpoint after recovery | Advanced to 8, UTC timestamp updated |
+
+Results are from developer terminal and inbox screenshots. The current `main.py` and workflow were reviewed from Drive; live tests were not independently rerun. Subsequent SMTP acceptance was verified in logs, not inbox delivery. End-to-end email failure and concurrency tests are deferred. The earlier Step 08 regression diagnostics passed; invalid UTF-8 was not separately tested. Historical sections describe the implementation state at each step.
+
 ## Next step
 
-Step 09 — Reporting Workflow: integrate the existing services, skip empty batches, send the AI-generated report and save the checkpoint only after successful SMTP submission. Replace the legacy entry point and remove the obsolete local checkpoint. Focus on essential success and failure tests rather than migration compatibility.
+Complete Git commit and push, then implement simple daily scheduling with APScheduler. HTML email and portfolio documentation follow. Comprehensive automated tests and additional infrastructure are deferred until after the MVP.

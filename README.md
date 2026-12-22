@@ -2,7 +2,7 @@
 
 A Python-based AI automation project that retrieves new Google Sheets records, generates summaries using Gemini and LangChain, and delivers reports via SMTP email. The long-term goal is a configurable business reporting platform.
 
-## Current functionality (v0.1.0)
+## Current functionality — Lesson 02
 
 - Retrieve spreadsheet data using the Google Sheets API.
 - Identify new rows using a local row-count checkpoint.
@@ -10,15 +10,15 @@ A Python-based AI automation project that retrieves new Google Sheets records, g
 - Send plain-text email reports via SMTP.
 - Load credentials from environment variables.
 
-Execution is currently manual. Google Sheets write-back, scheduling and robust failure handling are planned, not implemented.
+Execution is currently manual. The integrated workflow preserves the checkpoint on handled AI failures and skips unchanged data. Scheduling and HTML reports are next.
 
 ## Configuration module (Lesson 02, Step 03)
 
-A standalone Pydantic Settings module now loads configuration from the project-root `.env`, validates SMTP port values and masks API keys and passwords using `SecretStr`. Run `uv run python -m scripts.check_config` to verify configuration without external API calls. The original reporting script has not yet been migrated to this module.
+A standalone Pydantic Settings module now loads configuration from the project-root `.env`, validates SMTP port values and masks API keys and passwords using `SecretStr`. Run `uv run python -m scripts.check_config` to verify configuration without external API calls. The integrated services use this module.
 
 ## Logging module (Lesson 02, Step 04)
 
-Centralised console and rotating file logging is implemented and independently tested. Set `LOG_LEVEL=INFO` in `.env` and run `uv run python -m scripts.check_logging`. This diagnostic intentionally logs a division-by-zero exception. Logs are written to `logs/app.log`, with a 5 MiB rotation threshold and five backups. Keep runtime logs out of Git and shared folders. Integration into `main.py` is pending.
+Centralised console and rotating file logging is implemented and independently tested. Set `LOG_LEVEL=INFO` in `.env` and run `uv run python -m scripts.check_logging`. This diagnostic intentionally logs a division-by-zero exception. Logs are written to `logs/app.log`, with a 5 MiB rotation threshold and five backups. Keep runtime logs out of Git and shared folders. Integrated into the reporting workflow.
 
 ## Google Sheets service (Lesson 02, Step 05)
 
@@ -30,7 +30,7 @@ Run the independent diagnostic:
 uv run python -m scripts.check_google_sheets
 ```
 
-The diagnostic displays headers and row counts, not business records. Exit code 0 indicates successful retrieval (including empty sheets); exit code 1 indicates a handled service failure. Normal retrieval, invalid sheet names, invalid API keys, empty sheets and headers-only sheets passed manual testing. Integration into `main.py` is pending.
+The diagnostic displays headers and row counts, not business records. Exit code 0 indicates successful retrieval (including empty sheets); exit code 1 indicates a handled service failure. Normal retrieval, invalid sheet names, invalid API keys, empty sheets and headers-only sheets passed manual testing. Integrated into the reporting workflow.
 
 ## AI summarisation service (Lesson 02, Step 06)
 
@@ -42,7 +42,7 @@ Run the independent diagnostic with synthetic data:
 uv run python -m scripts.check_ai_service
 ```
 
-This makes a real Gemini request (quota or charges may apply), but does not access Google Sheets, send email or change checkpoints. Exit codes: 0 success, 1 handled service failure. Only `google_genai` is currently supported. The improved prompt avoids assumed currencies and email subject lines in the observed test. AI output still requires validation. Integration into `main.py` is pending.
+This makes a real Gemini request (quota or charges may apply), but does not access Google Sheets, send email or change checkpoints. Exit codes: 0 success, 1 handled service failure. Only `google_genai` is currently supported. The improved prompt avoids assumed currencies and email subject lines in the observed test. AI output still requires validation. Integrated into the reporting workflow.
 
 ## Email service (Lesson 02, Step 07)
 
@@ -54,7 +54,7 @@ Configure `SMTP_SERVER`, `SMTP_PORT`, `SMTP_TIMEOUT`, `SENDER_EMAIL`, `SENDER_PA
 uv run python -m scripts.check_email_service
 ```
 
-This sends a real diagnostic email using synthetic data; it does not call Google Sheets or Gemini or modify checkpoints. Exit code 0 indicates SMTP acceptance and successful diagnostic completion; exit code 1 indicates a handled service failure. SMTP acceptance alone does not guarantee inbox delivery. Actual inbox delivery and message content were confirmed during manual QA on 21 December 2026. All 35 acceptance criteria were confirmed. Integration into `main.py` is pending.
+This sends a real diagnostic email using synthetic data; it does not call Google Sheets or Gemini or modify checkpoints. Exit code 0 indicates SMTP acceptance and successful diagnostic completion; exit code 1 indicates a handled service failure. SMTP acceptance alone does not guarantee inbox delivery. Actual inbox delivery and message content were confirmed during manual QA on 21 December 2026. All 35 acceptance criteria were confirmed. Integrated into the reporting workflow.
 
 ## Checkpoint service (Lesson 02, Step 08)
 
@@ -65,7 +65,7 @@ uv run python -m scripts.check_checkpoint_service
 uv run python -m scripts.check_checkpoint_reliability
 ```
 
-Both diagnostics use temporary directories and do not change application checkpoints. Functional QA (17 acceptance criteria) and reliability QA (20 acceptance criteria, including 17 scripted scenarios) passed locally. The legacy migration utilities were deliberately removed: this learning project will start fresh when the new workflow is integrated. Existing records may be reported again. No manual JSON initialisation is needed. Until Step 09, the original `main.py` still uses `last_row.txt`.
+Both diagnostics use temporary directories and do not change application checkpoints. Functional QA (17 acceptance criteria) and reliability QA (20 acceptance criteria, including 17 scripted scenarios) passed locally. The legacy migration utilities and local `last_row.txt` were removed. No manual JSON initialisation is needed.
 
 ## Technology stack
 
@@ -77,14 +77,14 @@ Python 3.14, uv, Google Sheets API, LangChain, Gemini, python-dotenv, Pydantic S
 2. Install uv and run `uv sync`.
 3. Copy `.env.example` to `.env` and configure Google Sheets, Gemini and SMTP credentials. Never commit credentials.
 4. Use a dedicated, non-sensitive test spreadsheet accessible to the configured API key. The current API-key implementation does not authenticate access to private sheets.
-5. Create `last_row.txt` in the project root with `1` if the first row is a header and all existing data rows should be processed. Otherwise enter the verified number of rows already processed.
+5. Use a worksheet with headers in the first row and append-only sample records. The first run processes all data rows and creates the JSON checkpoint after successful SMTP submission.
 6. Run `uv run main.py`.
 
 ## Current workflow
 
-Google Sheets → new-row selection → AI summary → email delivery.
+Google Sheets → new-row selection → AI summary → SMTP submission → checkpoint save.
 
-The original implementation advances its checkpoint before AI and email processing. A failed execution can therefore skip records. Use test data only until Lesson 02 fixes this issue. Row-count tracking also assumes an append-only sheet.
+No new rows means no AI request or email. Handled service failures return exit code 1; successful or unchanged runs return 0. The checkpoint advances only after SMTP acceptance. A failed checkpoint save after acceptance may cause duplicate reports. Use append-only test data and run one instance at a time.
 
 ## Development roadmap
 
@@ -97,4 +97,4 @@ See [ROADMAP](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md) and [change
 
 ## Project status
 
-Under development. Lesson 01 baseline implemented; Lesson 02 in progress. Intended as a practical learning and portfolio project, not yet production-ready.
+Lessons 01 and 02 implemented and manually tested. Portfolio MVP in progress; scheduling and HTML reports are next. Not intended for production use.

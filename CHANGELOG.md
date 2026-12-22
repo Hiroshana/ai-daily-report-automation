@@ -30,7 +30,10 @@
 - Added isolated functional and reliability diagnostics; 17/17 and 20/20 acceptance criteria passed locally, respectively.
 - Added ignored runtime data directory with tracked `data/.gitkeep`; removed `last_row.txt` from Git tracking while retaining the local copy until workflow replacement.
 - Removed experimental legacy migration utilities after successful testing; the new workflow will start from zero rather than migrate legacy state.
-- Planned: workflow integration and automated tests.
+- Integrated all four services in `app/workflows/daily_report.py` and simplified `main.py`.
+- Removed local legacy checkpoint; JSON state is created automatically after SMTP acceptance.
+- Verified initial six-row run, incremental one-row run, unchanged-data exit and AI failure/recovery (checkpoint 7 → 7 → 8).
+- Deferred comprehensive automated tests until after the portfolio MVP; retained existing diagnostics.
 
 ## 0.1.0 — Lesson 01
 

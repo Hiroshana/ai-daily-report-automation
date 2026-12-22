@@ -1,16 +1,16 @@
 # Application Architecture
 
-## Current architecture — v0.1.0
+## Historical baseline — v0.1.0
 
 A single Python script loads environment variables, reads Google Sheets, selects new rows using `last_row.txt`, advances the checkpoint, invokes Gemini through LangChain and sends an SMTP email.
 
 ## Implemented configuration module — Lesson 02
 
-`app/core/config.py` defines `Settings` and creates a validated instance at import time. It resolves the project root using `pathlib`, loads `.env`, allows environment overrides, masks secrets and validates the SMTP port range (1–65535). `scripts/check_config.py` provides an independent diagnostic. The legacy `main.py` still uses its original configuration; integration is pending.
+`app/core/config.py` defines `Settings` and creates a validated instance at import time. It resolves the project root using `pathlib`, loads `.env`, allows environment overrides, masks secrets and validates the SMTP port range (1–65535). `scripts/check_config.py` provides an independent diagnostic. The current services use centralised configuration.
 
 ## Implemented logging module — Lesson 02
 
-`app/core/logging_config.py` configures the root logger using `settings.LOG_LEVEL`, a console handler and a UTF-8 rotating file handler. Logs are stored under the project-root `logs/` directory, with a 5 MiB threshold and five backups (approximately 30 MiB total). The formatter includes local system time, severity, logger name and message. HTTPX, HTTPCore and Google API Client loggers are restricted to WARNING and above. `scripts/check_logging.py` independently exercises logging and exception handling. The original reporting entry point has not yet adopted this module. Avoid logging secrets or private records; third-party filtering is not redaction. Single-process logging is the current design.
+`app/core/logging_config.py` configures the root logger using `settings.LOG_LEVEL`, a console handler and a UTF-8 rotating file handler. Logs are stored under the project-root `logs/` directory, with a 5 MiB threshold and five backups (approximately 30 MiB total). The formatter includes local system time, severity, logger name and message. HTTPX, HTTPCore and Google API Client loggers are restricted to WARNING and above. `scripts/check_logging.py` independently exercises logging and exception handling. The current entry point initialises this module. Avoid logging secrets or private records; third-party filtering is not redaction. Single-process logging is the current design.
 
 ## Implemented Google Sheets service — Lesson 02
 
@@ -26,7 +26,7 @@ Missing values produce an empty response; a header-only worksheet returns header
 
 `scripts/check_google_sheets.py` initialises logging and exercises the service independently, displaying headers and counts and returning exit code 0 or 1. It does not update checkpoints, send email or call AI.
 
-The legacy entry point is unchanged. API-key access is limited to accessible test sheets; private authentication, write-back, explicit timeouts, retries and numeric normalisation remain deferred. The legacy count includes the header; the new checkpoint excludes it. The learning project will start fresh instead of migrating legacy state.
+API-key access is limited to accessible test sheets; private authentication, write-back, explicit timeouts, retries and numeric normalisation remain deferred. The legacy count includes the header; the new checkpoint excludes it. The integrated workflow starts fresh instead of migrating legacy state.
 
 ## Implemented AI summarisation service — Lesson 02
 
@@ -42,14 +42,14 @@ The legacy entry point is unchanged. API-key access is limited to accessible tes
 
 Elapsed time is measured with `perf_counter()` around summarisation, excluding model construction. Token metadata is optional. The diagnostic uses synthetic records, reports metrics and returns 0 or 1 for success or handled failure. It does not call other services.
 
-The prompt treats spreadsheet content as data, discourages invented facts and assumed units, and excludes email subject lines. Prompt instructions are not a security boundary or a guarantee of accuracy. Explicit timeouts, retry policies, input limits, provider expansion, third-party log filtering and automated tests remain deferred. Use non-sensitive data for cloud AI calls. The legacy workflow is unchanged.
+The prompt treats spreadsheet content as data, discourages invented facts and assumed units, and excludes email subject lines. Prompt instructions are not a security boundary or a guarantee of accuracy. Explicit timeouts, retry policies, input limits, provider expansion, third-party log filtering and automated tests remain deferred. Use non-sensitive data for cloud AI calls.
 
 ## Implemented Email Service — Lesson 02
 
 `app/services/email_service.py` defines `EmailService`, `EmailResult` and `EmailServiceError`. The constructor reads SMTP server, port, timeout and sender/recipient configuration from centralised settings. The password remains a `SecretStr` until authentication. `send(subject, body)` builds a plain-text `EmailMessage`, rejects blank inputs and subject line breaks, and adds Date and Message-ID headers.
 
 ```text
-Diagnostic or future reporting workflow
+Diagnostic or reporting workflow
   -> EmailService.send(subject, body)
      -> validate and build EmailMessage
      -> SMTP connection (configured timeout)
@@ -66,7 +66,7 @@ Diagnostic or future reporting workflow
 
 The SMTP context manager handles connection cleanup. Authentication, recipient refusal, timeout, TLS and general SMTP/network failures are translated into controlled errors. Logs record operation status, duration and exception type without intentionally logging credentials or message content. `SMTP_TIMEOUT` defaults to 30 seconds and is validated in the range 1–300; it is a socket timeout, not an overall deadline.
 
-`scripts/check_email_service.py` independently sends a synthetic report and returns exit code 0 or 1. The configuration diagnostic also displays the timeout. No additional dependencies are required. The service does not access Sheets, invoke AI or manage checkpoints. The legacy workflow remains unchanged.
+`scripts/check_email_service.py` independently sends a synthetic report and returns exit code 0 or 1. The configuration diagnostic also displays the timeout. No additional dependencies are required. The service does not access Sheets, invoke AI or manage checkpoints.
 
 SMTP acceptance is not a delivery guarantee. A connection failure after acceptance or a crash before checkpoint persistence may lead to duplicate reports on retry. Retry policies, delivery tracking, HTML messages, automated test suite and stronger address validation remain future work. Message-ID is not an idempotency guarantee.
 
@@ -86,11 +86,11 @@ Example persisted state after six records have been processed:
 {"version": 1, "processed_rows": 6, "updated_at": "2026-12-21T08:00:00+00:00"}
 ```
 
-Writes use a temporary file in the destination directory, flush, `os.fsync()` and `os.replace()`, with cleanup on failure. Runtime state is excluded from Git; `data/.gitkeep` preserves the directory. Both diagnostics use temporary directories. No migration utility is retained. The original entry point is unchanged until Step 09, when all existing rows become eligible for reporting.
+Writes use a temporary file in the destination directory, flush, `os.fsync()` and `os.replace()`, with cleanup on failure. Runtime state is excluded from Git; `data/.gitkeep` preserves the directory. Both diagnostics use temporary directories. No migration utility is retained. Step 09 replaced the original entry point and processed existing rows from zero.
 
-Row-count tracking requires append-only data; edits, reordering and deletions are not reliably detected. Atomic replacement is not concurrency locking. Run only one workflow instance. A failed checkpoint write after SMTP acceptance can cause a duplicate report. The source review recommends catching `UnicodeError` alongside `OSError` in `load()`; local application of that small correction is pending confirmation.
+Row-count tracking requires append-only data; edits, reordering and deletions are not reliably detected. Atomic replacement is not concurrency locking. Run only one workflow instance. A failed checkpoint write after SMTP acceptance can cause a duplicate report. The source review recommends catching `UnicodeError` alongside `OSError` in `load()`; the latest checkpoint source was not re-fetched in this final review, so the correction is not independently confirmed.
 
-## Proposed Lesson 02 architecture
+## Current Lesson 02 architecture
 
 ```text
 main.py
@@ -107,4 +107,4 @@ The entry point calls a reusable reporting workflow. The workflow validates conf
 
 ## Future architecture
 
-A separate scheduler, PostgreSQL persistence, FastAPI backend and React dashboard are planned. Keep the core reporting engine independent of the web interface. Use authenticated Google Sheets access for private data and write-back. Do not expose credentials or real business records in logs or portfolio samples.
+A simple scheduler and HTML email reports are next. PostgreSQL, FastAPI and React are deferred until after the portfolio release. Keep the core reporting engine independent of the web interface. Use authenticated Google Sheets access for private data and write-back. Do not expose credentials or real business records in logs or portfolio samples.
