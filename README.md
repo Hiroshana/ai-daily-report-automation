@@ -56,6 +56,17 @@ uv run python -m scripts.check_email_service
 
 This sends a real diagnostic email using synthetic data; it does not call Google Sheets or Gemini or modify checkpoints. Exit code 0 indicates SMTP acceptance and successful diagnostic completion; exit code 1 indicates a handled service failure. SMTP acceptance alone does not guarantee inbox delivery. Actual inbox delivery and message content were confirmed during manual QA on 21 December 2026. All 35 acceptance criteria were confirmed. Integration into `main.py` is pending.
 
+## Checkpoint service (Lesson 02, Step 08)
+
+`app/services/checkpoint_service.py` stores the number of successfully processed data rows (excluding headers) in `data/checkpoint.json`, with a schema version and UTC timestamp. A missing file starts at zero. The service validates stored data, rejects backwards movement and uses atomic file replacement. It assumes an append-only worksheet and one running process.
+
+```bash
+uv run python -m scripts.check_checkpoint_service
+uv run python -m scripts.check_checkpoint_reliability
+```
+
+Both diagnostics use temporary directories and do not change application checkpoints. Functional QA (17 acceptance criteria) and reliability QA (20 acceptance criteria, including 17 scripted scenarios) passed locally. The legacy migration utilities were deliberately removed: this learning project will start fresh when the new workflow is integrated. Existing records may be reported again. No manual JSON initialisation is needed. Until Step 09, the original `main.py` still uses `last_row.txt`.
+
 ## Technology stack
 
 Python 3.14, uv, Google Sheets API, LangChain, Gemini, python-dotenv, Pydantic Settings, Python logging and SMTP.

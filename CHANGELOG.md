@@ -26,7 +26,11 @@
 - Added independent email diagnostic with synthetic records and exit codes 0 and 1; corrected its timeout display to use `service.smtp_timeout`.
 - Verified live SMTP acceptance, actual inbox delivery, negative connection tests, input validation and mocked authentication, timeout and recipient refusal failures.
 - All 35 Step 07 acceptance criteria confirmed by the developer on 21 December 2026.
-- Planned: safer checkpoints, workflow integration and automated tests.
+- Added `CheckpointService`, immutable `Checkpoint` dataclass and `CheckpointServiceError` with JSON validation, UTC timestamps and atomic persistence.
+- Added isolated functional and reliability diagnostics; 17/17 and 20/20 acceptance criteria passed locally, respectively.
+- Added ignored runtime data directory with tracked `data/.gitkeep`; removed `last_row.txt` from Git tracking while retaining the local copy until workflow replacement.
+- Removed experimental legacy migration utilities after successful testing; the new workflow will start from zero rather than migrate legacy state.
+- Planned: workflow integration and automated tests.
 
 ## 0.1.0 — Lesson 01
 

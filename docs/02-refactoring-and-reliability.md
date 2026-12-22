@@ -18,7 +18,7 @@ Development branch: `feature/lesson-02-refactoring`. The initial Git status show
 - [x] Implement and test the Google Sheets service.
 - [x] Implement and test the AI summarisation service.
 - [x] Implement and test the email service.
-- [ ] Implement and test the checkpoint service.
+- [x] Implement and test the checkpoint service.
 - [ ] Implement reusable `run_report()` workflow.
 - [x] Implement and independently test centralised logging.
 - [ ] Integrate logging and failure handling into the workflow.
@@ -99,7 +99,7 @@ All 18 acceptance criteria were confirmed by the developer. The initial empty an
 
 ### Checkpoint compatibility and limitations
 
-The legacy checkpoint includes the header row; `SpreadsheetData.total_rows` excludes it. Step 08 must explicitly migrate this convention to avoid skipping or duplicating records. The service is read-only and not yet integrated into `main.py`. Private authentication, explicit network timeouts, retries, numeric normalisation and automated tests are deferred. Keep logs and caches out of shared folders and Git.
+The legacy checkpoint includes the header row; `SpreadsheetData.total_rows` excludes it. Step 08 adopts a fresh data-row checkpoint instead of migrating the legacy count. Existing test records may be reported again. The service is read-only and not yet integrated into `main.py`. Private authentication, explicit network timeouts, retries, numeric normalisation and automated tests are deferred. Keep logs and caches out of shared folders and Git.
 
 ## Step 06 — AI summarisation service (19 December 2026)
 
@@ -144,7 +144,7 @@ Both synchronised Python files were inspected and parsed for syntax. Live tests 
 
 ## Step 07 — Email Service (21 December 2026)
 
-Status: Implementation and QA complete; repository finalisation pending. Step 06 documentation, Git push and Drive synchronisation were confirmed before this milestone.
+Status: Implementation, QA and repository finalisation complete. Step 06 documentation, Git push and Drive synchronisation were confirmed before this milestone.
 
 ### Files changed
 
@@ -225,6 +225,46 @@ Mean: approximately 5.25 seconds. Minimum: 4.72 seconds; maximum: 5.91 seconds. 
 
 The service, settings, environment template and diagnostics were reviewed from the synchronised project copy. The final correction and delivery were verified from developer screenshots and confirmation; live SMTP tests were not independently rerun. Manual mocked tests are not yet a persistent automated test suite. SMTP acceptance does not guarantee delivery, and failure after acceptance can create uncertainty about whether a retry will duplicate a message. No retry policy or exactly-once delivery guarantee is implemented. TLS failure handling exists but a dedicated TLS failure test is deferred. Stronger email-address validation, HTML reports and workflow integration remain future work. Keep credentials, runtime logs and real recipient details out of portfolio documentation.
 
+## Step 08 — Checkpoint Service (21 December 2026)
+
+Status: Implementation and QA complete; source review complete with a minor correction recommended. Repository finalisation pending.
+
+### Files and design
+
+- `app/services/checkpoint_service.py`: immutable `Checkpoint`, custom exception, JSON persistence and new-row selection.
+- `scripts/check_checkpoint_service.py`: functional diagnostic.
+- `scripts/check_checkpoint_reliability.py`: reliability diagnostic.
+- `data/.gitkeep`: tracked directory placeholder; runtime JSON ignored.
+
+No new dependencies. `processed_rows` counts data records, not headers. Missing state starts at zero; persisted state contains version 1 and a UTC timestamp. Atomic replacement protects the previous file from ordinary write failures. Invalid state and backwards movement are rejected.
+
+### Python concepts
+
+Frozen dataclasses, pathlib, JSON serialisation, UTC-aware datetime, list slicing, temporary files, atomic replacement, exception handling and mocking filesystem failures.
+
+### QA results
+
+| Verification | Result |
+|---|---|
+| Functional diagnostic | 17/17 acceptance criteria passed |
+| Reliability diagnostic | 17 scripted scenarios passed; 20/20 acceptance criteria |
+| Invalid counts, backwards movement, shorter worksheet | Rejected |
+| Invalid JSON, missing fields, unsupported version and timestamps | Rejected |
+| Simulated read, write and replacement failures | Handled; original state preserved |
+| Temporary file cleanup and recovery | Passed |
+| Runtime directory | Only `.gitkeep` |
+| Legacy checkpoint | Removed from Git tracking; local value 7 retained |
+
+Tests were run locally by the developer. The three retained Python files and Drive directory contents were reviewed; tests were not independently rerun. The review recommends adding `UnicodeError` to the `load()` read exception handler; application and regression verification are pending.
+
+### Simplification decision
+
+Experimental migration utilities passed their tests but were removed because this is a learning project, not a production migration. Start from zero in Step 09, allowing all six existing test records to be processed again. Keep the local legacy file until `main.py` no longer references it. No manual JSON initialisation or further migration testing is required.
+
+### Limitations
+
+Append-only data and single-process execution are assumed. A missing checkpoint restarts processing. SMTP acceptance followed by a failed checkpoint write can cause duplicate reports; exactly-once delivery is not guaranteed.
+
 ## Next step
 
-Step 08 — Checkpoint Service: isolate checkpoint persistence, validate stored values and explicitly reconcile the legacy header-inclusive count with the new data-row count. Preserve the existing checkpoint during standalone testing. In Step 09, advance the checkpoint only after successful SMTP submission; failures must retain the previous checkpoint. Atomic persistence and duplicate-report risks must be considered before scheduling.
+Step 09 — Reporting Workflow: integrate the existing services, skip empty batches, send the AI-generated report and save the checkpoint only after successful SMTP submission. Replace the legacy entry point and remove the obsolete local checkpoint. Focus on essential success and failure tests rather than migration compatibility.

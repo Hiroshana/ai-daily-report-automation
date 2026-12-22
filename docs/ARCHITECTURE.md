@@ -26,7 +26,7 @@ Missing values produce an empty response; a header-only worksheet returns header
 
 `scripts/check_google_sheets.py` initialises logging and exercises the service independently, displaying headers and counts and returning exit code 0 or 1. It does not update checkpoints, send email or call AI.
 
-The legacy entry point is unchanged. API-key access is limited to accessible test sheets; private authentication, write-back, explicit timeouts, retries and numeric normalisation remain deferred. Checkpoint migration must account for the header row because the legacy count includes it.
+The legacy entry point is unchanged. API-key access is limited to accessible test sheets; private authentication, write-back, explicit timeouts, retries and numeric normalisation remain deferred. The legacy count includes the header; the new checkpoint excludes it. The learning project will start fresh instead of migrating legacy state.
 
 ## Implemented AI summarisation service — Lesson 02
 
@@ -69,6 +69,26 @@ The SMTP context manager handles connection cleanup. Authentication, recipient r
 `scripts/check_email_service.py` independently sends a synthetic report and returns exit code 0 or 1. The configuration diagnostic also displays the timeout. No additional dependencies are required. The service does not access Sheets, invoke AI or manage checkpoints. The legacy workflow remains unchanged.
 
 SMTP acceptance is not a delivery guarantee. A connection failure after acceptance or a crash before checkpoint persistence may lead to duplicate reports on retry. Retry policies, delivery tracking, HTML messages, automated test suite and stronger address validation remain future work. Message-ID is not an idempotency guarantee.
+
+## Implemented Checkpoint Service — Lesson 02
+
+`app/services/checkpoint_service.py` defines `CheckpointService`, `Checkpoint` (a frozen dataclass) and `CheckpointServiceError`. The default path is `data/checkpoint.json`; a custom path supports isolated testing.
+
+| Method | Responsibility |
+|---|---|
+| `load()` | Return the stored checkpoint, or zero if absent; validate schema and timestamp |
+| `save(processed_rows)` | Validate a non-negative integer, reject backwards movement, persist atomically |
+| `get_new_rows(rows)` | Return rows after the saved position; reject a sheet shorter than the checkpoint |
+
+Example persisted state after six records have been processed:
+
+```json
+{"version": 1, "processed_rows": 6, "updated_at": "2026-12-21T08:00:00+00:00"}
+```
+
+Writes use a temporary file in the destination directory, flush, `os.fsync()` and `os.replace()`, with cleanup on failure. Runtime state is excluded from Git; `data/.gitkeep` preserves the directory. Both diagnostics use temporary directories. No migration utility is retained. The original entry point is unchanged until Step 09, when all existing rows become eligible for reporting.
+
+Row-count tracking requires append-only data; edits, reordering and deletions are not reliably detected. Atomic replacement is not concurrency locking. Run only one workflow instance. A failed checkpoint write after SMTP acceptance can cause a duplicate report. The source review recommends catching `UnicodeError` alongside `OSError` in `load()`; local application of that small correction is pending confirmation.
 
 ## Proposed Lesson 02 architecture
 
