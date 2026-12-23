@@ -1,4 +1,5 @@
 import logging
+from app.templates.report_template import build_html_report
 
 from app.services.google_sheets import (
     GoogleSheetsService,
@@ -55,12 +56,20 @@ def run_report() -> int:
             rows=new_rows,
         )
 
-        # 4. Send email report
+        # 4. Build and send email report
+        html_report = build_html_report(
+            headers=spreadsheet.headers,
+            rows=new_rows,
+            summary=ai_result.summary,
+            total_rows=spreadsheet.total_rows,
+        )
+
         email_service = EmailService()
 
         email_result = email_service.send(
             subject="AI Daily Spreadsheet Report",
             body=ai_result.summary,
+            html_body=html_report,
         )
 
         if not email_result.success:

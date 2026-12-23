@@ -1,106 +1,119 @@
-# AI-Powered Daily Spreadsheet Reporting Automation
+# AI Daily Report Automation
 
-A Python-based AI automation project that retrieves new Google Sheets records, generates summaries using Gemini and LangChain, and delivers reports via SMTP email. The long-term goal is a configurable business reporting platform.
+A Python portfolio project that turns newly appended Google Sheets records into AI-generated business summaries and delivers HTML email reports, manually or on a daily schedule.
 
-## Current functionality — Lesson 03
+## Features
 
-- Retrieve spreadsheet data using the Google Sheets API.
-- Identify new rows using a local row-count checkpoint.
-- Generate AI summaries using Gemini and LangChain.
-- Send plain-text email reports via SMTP.
-- Load credentials from environment variables.
+- Read spreadsheet data and process only new rows.
+- Generate summaries using Gemini through LangChain.
+- Deliver HTML reports with a plain-text alternative via SMTP STARTTLS.
+- Persist progress in a JSON checkpoint only after SMTP acceptance.
+- Schedule daily execution with APScheduler and a configurable timezone.
+- Centralise configuration with Pydantic Settings and rotating logs.
 
-Manual and automatic daily execution are supported. The integrated workflow preserves the checkpoint on handled AI failures and skips unchanged data. HTML reports are next.
+## Example report
 
-## Configuration module (Lesson 02, Step 03)
+![HTML report received in Outlook, with personal email header cropped](docs/images/html-report.png)
 
-A standalone Pydantic Settings module now loads configuration from the project-root `.env`, validates SMTP port values and masks API keys and passwords using `SecretStr`. Run `uv run python -m scripts.check_config` to verify configuration without external API calls. The integrated services use this module.
+## Architecture
 
-## Logging module (Lesson 02, Step 04)
-
-Centralised console and rotating file logging is implemented and independently tested. Set `LOG_LEVEL=INFO` in `.env` and run `uv run python -m scripts.check_logging`. This diagnostic intentionally logs a division-by-zero exception. Logs are written to `logs/app.log`, with a 5 MiB rotation threshold and five backups. Keep runtime logs out of Git and shared folders. Integrated into the reporting workflow.
-
-## Google Sheets service (Lesson 02, Step 05)
-
-`app/services/google_sheets.py` provides reusable read-only spreadsheet retrieval using centralised settings and logging. `SpreadsheetData` is a dataclass containing headers, data rows and a computed `total_rows` property. Empty and headers-only worksheets are valid results. API failures are translated into `GoogleSheetsError`.
-
-Run the independent diagnostic:
-
-```bash
-uv run python -m scripts.check_google_sheets
+```mermaid
+flowchart TD
+    A[Manual main.py] --> C[Reporting workflow]
+    B[Daily scheduler.py] --> C
+    C --> D[Google Sheets]
+    D --> E[Select new rows using checkpoint]
+    E --> F{New rows?}
+    F -->|No| G[Finish]
+    F -->|Yes| H[Gemini via LangChain]
+    H --> I[HTML report template]
+    I --> J[SMTP email]
+    J -->|Accepted| K[Save JSON checkpoint]
 ```
 
-The diagnostic displays headers and row counts, not business records. Exit code 0 indicates successful retrieval (including empty sheets); exit code 1 indicates a handled service failure. Normal retrieval, invalid sheet names, invalid API keys, empty sheets and headers-only sheets passed manual testing. Integrated into the reporting workflow.
+## Technology stack
 
-## AI summarisation service (Lesson 02, Step 06)
+Python 3.14+, uv, Google Sheets API, LangChain, Gemini, Pydantic Settings, APScheduler 3.x, Python email and SMTP libraries.
 
-`app/services/ai_service.py` uses the configured Gemini model through LangChain, serialises headers and rows as JSON, separates system instructions from data, and normalises text and text-block responses. `AIResult` includes the summary, model, provider, elapsed time and optional token counts. Empty inputs and unusable responses are rejected; provider failures are translated into `AIServiceError`.
+## Quick start
 
-Run the independent diagnostic with synthetic data:
+Install Python 3.14+ and uv, clone the repository, then run from the project root:
 
-```bash
-uv run python -m scripts.check_ai_service
+```powershell
+uv sync
+Copy-Item .env.example .env
 ```
 
-This makes a real Gemini request (quota or charges may apply), but does not access Google Sheets, send email or change checkpoints. Exit codes: 0 success, 1 handled service failure. Only `google_genai` is currently supported. The improved prompt avoids assumed currencies and email subject lines in the observed test. AI output still requires validation. Integrated into the reporting workflow.
+Configure `.env` using your own credentials. Never commit this file.
 
-## Email service (Lesson 02, Step 07)
+| Setting | Purpose |
+|---|---|
+| GOOGLE_SPREADSHEET_API_KEY | Google Sheets API key |
+| GOOGLE_SPREADSHEET_ID | Spreadsheet ID |
+| GOOGLE_SHEET_NAME | Worksheet tab name |
+| GOOGLE_GEMINI_API_KEY | Gemini API key |
+| AI_MODEL / AI_MODEL_PROVIDER | Configured Gemini model / google_genai |
+| SENDER_EMAIL / SENDER_PASSWORD / RECIPIENT_EMAIL | SMTP credentials and destination |
+| SMTP_SERVER / SMTP_PORT | SMTP host and STARTTLS port (e.g. smtp.gmail.com / 587) |
+| APP_TIMEZONE / REPORT_HOUR / REPORT_MINUTE | Daily schedule (default Melbourne, 09:00) |
 
-`app/services/email_service.py` provides reusable plain-text SMTP submission using centralised configuration and logging. It validates the subject and body, rejects subject line breaks, uses certificate-verified STARTTLS and returns an `EmailResult` containing success, Message-ID and elapsed seconds. Failures are translated into `EmailServiceError`.
+Enable the Google Sheets API and use a dedicated non-sensitive worksheet accessible to the API key; private Sheets authentication is not implemented. Use a provider-supported SMTP credential (such as a Gmail app password where available). Gemini requests may incur charges or consume quota.
 
-Configure `SMTP_SERVER`, `SMTP_PORT`, `SMTP_TIMEOUT`, `SENDER_EMAIL`, `SENDER_PASSWORD` and `RECIPIENT_EMAIL` in `.env`. The timeout defaults to 30 seconds and accepts integers from 1 to 300; it applies to socket operations, not the entire report execution. Use a dedicated test mailbox and provider-supported credentials.
+Example worksheet:
 
-```bash
-uv run python -m scripts.check_email_service
+| Product Name | Product Id | Price |
+|---|---|---:|
+| Keyboard | P001 | 25 |
+| Mouse | P002 | 15 |
+
+Run once:
+
+```powershell
+uv run main.py
 ```
 
-This sends a real diagnostic email using synthetic data; it does not call Google Sheets or Gemini or modify checkpoints. Exit code 0 indicates SMTP acceptance and successful diagnostic completion; exit code 1 indicates a handled service failure. SMTP acceptance alone does not guarantee inbox delivery. Actual inbox delivery and message content were confirmed during manual QA on 21 December 2026. All 35 acceptance criteria were confirmed. Integrated into the reporting workflow.
+Or run daily at the configured time:
 
-## Checkpoint service (Lesson 02, Step 08)
+```powershell
+uv run scheduler.py
+```
 
-`app/services/checkpoint_service.py` stores the number of successfully processed data rows (excluding headers) in `data/checkpoint.json`, with a schema version and UTC timestamp. A missing file starts at zero. The service validates stored data, rejects backwards movement and uses atomic file replacement. It assumes an append-only worksheet and one running process.
+Keep the scheduler process running; Ctrl+C stops it. Do not run manual and scheduled jobs concurrently. On the first run all data rows are new. Subsequent runs process only appended rows. No new rows means no AI call or email.
 
-```bash
+## Project structure
+
+```text
+app/core/       Configuration and logging
+app/services/   Sheets, AI, email and checkpoint services
+app/templates/  HTML report builder
+app/workflows/  Reporting orchestration
+scripts/        Independent service diagnostics
+data/           Local runtime checkpoint (ignored)
+docs/           Architecture and learning notes
+main.py         Manual entry point
+scheduler.py    Scheduled entry point
+```
+
+## Verification
+
+Local practical tests confirmed initial and incremental reporting, unchanged-data skipping, AI failure and recovery, scheduled execution and HTML delivery in Outlook. The final HTML run processed one new record out of ten, advanced the checkpoint from 9 to 10, and took approximately ten seconds. These are observed results, not a performance benchmark.
+
+Checkpoint diagnostics can be run without changing application state:
+
+```powershell
 uv run python -m scripts.check_checkpoint_service
 uv run python -m scripts.check_checkpoint_reliability
 ```
 
-Both diagnostics use temporary directories and do not change application checkpoints. Functional QA (17 acceptance criteria) and reliability QA (20 acceptance criteria, including 17 scripted scenarios) passed locally. The legacy migration utilities and local `last_row.txt` were removed. No manual JSON initialisation is needed.
+## Limitations
 
-## Technology stack
+This is a learning and portfolio MVP, not a production service. Row-count tracking assumes append-only data and one running process. SMTP acceptance is not a delivery guarantee; a checkpoint failure after acceptance may cause duplicates. Missed schedules while stopped are not replayed. AI summaries require review. Use synthetic data and avoid logging or publishing credentials. Outlook may render the report wider than intended; other clients and plain-text fallback were not independently tested.
 
-Python 3.14, uv, Google Sheets API, LangChain, Gemini, python-dotenv, Pydantic Settings, Python logging, SMTP and APScheduler 3.x.
+## Documentation
 
-## Getting started
-
-1. Clone the repository and open its root directory.
-2. Install uv and run `uv sync`.
-3. Copy `.env.example` to `.env` and configure Google Sheets, Gemini and SMTP credentials. Never commit credentials.
-4. Use a dedicated, non-sensitive test spreadsheet accessible to the configured API key. The current API-key implementation does not authenticate access to private sheets.
-5. Use a worksheet with headers in the first row and append-only sample records. The first run processes all data rows and creates the JSON checkpoint after successful SMTP submission.
-6. Run `uv run main.py`.
-
-## Automatic scheduling
-
-Configure `APP_TIMEZONE=Australia/Melbourne`, `REPORT_HOUR=9` and `REPORT_MINUTE=0` in `.env`. Run `uv run scheduler.py` and keep the process running; press Ctrl+C to stop. Manual execution remains `uv run main.py`. Do not run both simultaneously. Schedules missed while stopped are not replayed.
-
-## Current workflow
-
-Google Sheets → new-row selection → AI summary → SMTP submission → checkpoint save.
-
-No new rows means no AI request or email. Handled service failures return exit code 1; successful or unchanged runs return 0. The checkpoint advances only after SMTP acceptance. A failed checkpoint save after acceptance may cause duplicate reports. Use append-only test data and run one instance at a time.
-
-## Development roadmap
-
-See [ROADMAP](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md) and [changelog](CHANGELOG.md).
-
-## Learning documentation
-
-- [Lesson 01 — Basic AI reporting](docs/01-basic-ai-reporting.md)
-- [Lesson 02 — Refactoring and reliability](docs/02-refactoring-and-reliability.md)
-
-- [Lesson 03 — Automatic scheduling](docs/03-automatic-scheduling.md)
-
-## Project status
-
-Lessons 01–03 implemented and manually tested. Portfolio MVP in progress; HTML reports are next. Not intended for production use.
+- [Architecture](docs/ARCHITECTURE.md)
+- [Refactoring and reliability](docs/02-refactoring-and-reliability.md)
+- [Automatic scheduling](docs/03-automatic-scheduling.md)
+- [HTML reports](docs/04-html-email-reports.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Changelog](CHANGELOG.md)

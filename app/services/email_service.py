@@ -47,6 +47,7 @@ class EmailService:
         self,
         subject: str,
         body: str,
+        html_body: str | None = None,
     ) -> EmailMessage:
         """Construct and validate an email message."""
 
@@ -70,6 +71,12 @@ class EmailService:
 
             message.set_content(body)
 
+            if html_body:
+                message.add_alternative(
+                    html_body,
+                    subtype="html",
+                )
+
             return message
 
         except (ValueError, TypeError) as exc:
@@ -84,12 +91,14 @@ class EmailService:
         self,
         subject: str,
         body: str,
+        html_body: str | None = None,
     ) -> EmailResult:
         """Send an email using SMTP with STARTTLS."""
 
         message = self._build_message(
             subject=subject,
             body=body,
+            html_body=html_body,
         )
 
         logger.info("Email submission started.")

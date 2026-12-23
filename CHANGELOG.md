@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased — Lesson 03
+## 1.0.0 — 23 December 2026 (release candidate)
+
+- Added HTML report template with escaped spreadsheet values and AI summary, local report date, record counts and new-row table.
+- Added optional HTML MIME alternative while retaining plain text.
+- Integrated HTML rendering into the shared reporting workflow.
+- Verified Outlook delivery and checkpoint 9 → 10 on 23 December 2026.
+- Prepared portfolio README and cropped demonstration screenshot.
+- Includes Lesson 02 and 03 improvements detailed below.
+
+## Development history — Lesson 03
 
 - Added APScheduler 3.x and a standalone `scheduler.py` entry point.
 - Added validated `REPORT_HOUR` and `REPORT_MINUTE` settings; reused `APP_TIMEZONE`.
@@ -8,7 +17,7 @@
 - Verified automatic execution at 23:30 AEDT on 22 December 2026: one new record, successful AI and SMTP submission, checkpoint 8 → 9, next daily run and clean stop.
 - Default reporting time is 09:00 Melbourne time.
 
-## Unreleased — Lesson 02
+## Development history — Lesson 02
 
 - Documentation and project metadata preparation.
 - Added centralised configuration with Pydantic Settings (`pydantic-settings>=2.16.4`).

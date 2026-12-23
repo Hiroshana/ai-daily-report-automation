@@ -68,7 +68,7 @@ The SMTP context manager handles connection cleanup. Authentication, recipient r
 
 `scripts/check_email_service.py` independently sends a synthetic report and returns exit code 0 or 1. The configuration diagnostic also displays the timeout. No additional dependencies are required. The service does not access Sheets, invoke AI or manage checkpoints.
 
-SMTP acceptance is not a delivery guarantee. A connection failure after acceptance or a crash before checkpoint persistence may lead to duplicate reports on retry. Retry policies, delivery tracking, HTML messages, automated test suite and stronger address validation remain future work. Message-ID is not an idempotency guarantee.
+SMTP acceptance is not a delivery guarantee. A connection failure after acceptance or a crash before checkpoint persistence may lead to duplicate reports on retry. Retry policies, delivery tracking, comprehensive automated test suite and stronger address validation remain future work. Message-ID is not an idempotency guarantee.
 
 ## Implemented Checkpoint Service — Lesson 02
 
@@ -111,4 +111,8 @@ The entry point calls a reusable reporting workflow. The workflow validates conf
 
 ## Future architecture
 
-HTML email reports are next. PostgreSQL, FastAPI and React are deferred until after the portfolio release. Keep the core reporting engine independent of the web interface. Use authenticated Google Sheets access for private data and write-back. Do not expose credentials or real business records in logs or portfolio samples.
+HTML email reports are implemented. PostgreSQL, FastAPI and React are deferred until after the portfolio release. Keep the core reporting engine independent of the web interface. Use authenticated Google Sheets access for private data and write-back. Do not expose credentials or real business records in logs or portfolio samples.
+
+## HTML reporting — Lesson 04
+
+`app/templates/report_template.py` builds HTML using escaped values, the configured timezone and inline styles. `EmailService.send(subject, body, html_body=None)` adds a text/html alternative when supplied. The workflow builds the report after AI summarisation and saves the checkpoint only after SMTP acceptance. Both entry points reuse the same workflow. Outlook delivery was verified; cross-client rendering and plain-text fallback remain unverified.
